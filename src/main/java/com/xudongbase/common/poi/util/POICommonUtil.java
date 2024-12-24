@@ -23,7 +23,7 @@ import java.nio.file.StandardCopyOption;
  */
 @Slf4j
 public class POICommonUtil {
-    private static final String name = "NotoSerifSC-VariableFont_wght.ttf";
+    private static final String name = "file/NotoSerifSC-VariableFont_wght.ttf";
 
     public static InputStream getFontInputStream() {
         // 通过当前类的类加载器获取字体文件的输入流
