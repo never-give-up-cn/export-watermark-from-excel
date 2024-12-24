@@ -1,0 +1,10 @@
+json:
+  dateTime:
+    format: yyyy-MM-dd HH:mm:ss
+easyexcel:
+  convert:
+    localDate:
+      #easyExcel LocalDate日期格式
+      format: yyyy-MM-dd
+server:
+  port: 8090
