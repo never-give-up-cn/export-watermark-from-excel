@@ -8,3 +8,8 @@ easyexcel:
       format: yyyy-MM-dd
 server:
   port: 8090
+# application.yml
+#logging:
+#  config: classpath:log4j2.xml
+logging:
+  config: classpath:log4j2.xml

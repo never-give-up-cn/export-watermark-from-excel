@@ -6,6 +6,7 @@ import com.alibaba.excel.write.metadata.WriteSheet;
 import com.xudongbase.common.model.Result;
 import com.xudongbase.common.poi.util.POICommonUtil;
 import com.xudongbase.common.util.FileUtil;
+import com.xudongbase.component.Loggable;
 import com.xudongbase.easyexcel.handler.CustomWaterMarkHandler;
 import com.xudongbase.easyexcel.model.WaterMarkModel;
 import lombok.extern.slf4j.Slf4j;
@@ -25,8 +26,8 @@ import java.util.List;
 public class TestController {
     @GetMapping("/test")
     public Result test() {
-        create("xudongmaster");
-        int i = 1 / 0;
+//        create("xudongmaster");
+        int i = 1 / 100;
         return Result.success("操作成功");
     }
 
@@ -37,6 +38,7 @@ public class TestController {
     }
 
     @GetMapping("test2")
+    @Loggable(level = "INFO", name = "test2")
     public String test2() throws Exception {
         log.info("开始生成表格");
         File file = new File("/var/www/html/test.xlsx");
