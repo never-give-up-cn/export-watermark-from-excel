@@ -1,102 +1,118 @@
-# xudongbase
+# xudongbase — Excel 水印导出与 POI/EasyExcel 工具库
 
-# 1 介绍
-主要是项目中可以用到的共通方法。
+一个基于 Spring Boot 的 Java 工具库，提供丰富的 Excel 文档处理能力，包括 **水印导出**（核心功能）、批量样式设置、批注、合并单元格、图片插入、下拉框绑定等，同时封装了通用的工具类、序列化配置和 AOP 日志功能。
 
-# 2 master分支
+## 核心功能
 
-## 2.1 工具类
+### 1. 水印导出（特色功能）
 
-### FileUtil（文件工具类）
-1.  createNewFile：创建新文件，文件不存在时创建，文件存在时自动结束
-### EqualsUtil（相等判断工具类）
-1.  equals：支持包装类型相等判断
-### ScopeUtil（范围判断工具类）
-1.  isBetween：是否介于范围内判断，支持int、LocalDate类型
-2.  isIntersection：两个范围是否有交集，支持int、LocalDate类型
-### ConvertUtil（转换工具类）
-1.  arrayToList：数组转List，支持byte、Byte、Integer、Long、Float、Double类型
-### MatchUtil（匹配工具类）
-1.  isMatchChinese：是否匹配中文字符，支持String、char类型
-2.  matchChineseCount：匹配的中文字符数量
-### DefaultUtil（默认值工具类）
-1.  getValue：获取值，值为null时使用默认值
-2.  getStringValue：获取字符串值，值为null时使用默认值。
-传参值为String类型时支持过滤null字符串；传参值为Date类型时支持日期格式格式化。
+同时支持 **POI** 和 **EasyExcel** 两种方式为 Excel 文档添加水印，仅支持 `.xlsx`（07版 Excel）格式。
 
-## 2.2 全局配置
+| 方式 | 类 | 说明 |
+|------|-----|------|
+| **POI** | `POIExcelUtil.insertWaterRemark()` | 直接操作 XSSFSheet，将水印图片设置为 sheet 背景 |
+| **EasyExcel** | `CustomWaterMarkHandler` | EasyExcel 写入处理器，在 sheet 创建后自动插入水印 |
 
-### JsonConfig（全局序列化配置）
-1.  支持jackson和fastjson序列化工具包
-2.  支持long、Long、Date、DateTime类型
-### AsyncConfig（多线程配置）
+**使用示例：**
 
-# 3 软件架构
-Hutool、lombox、EasyExcel、POI、fastjson、jackson、MinIO
+```java
+// 1. 生成水印图片数据
+byte[] waterMarkBytes = POICommonUtil.createWaterMark("旭东怪YYDS", 200, 150, new Color(255, 0, 0, 100));
 
-# 4 仓库地址
-1.  GitCode：https://gitcode.net/qq_38974638/xudongbase
-2.  Gitee：https://gitee.com/xudong_master/xudongbase
+// 2. EasyExcel 方式
+List<WaterMarkModel> waterMarkList = new ArrayList<>();
+waterMarkList.add(WaterMarkModel.createWaterMarkModel("Sheet1", waterMarkBytes));
+EasyExcel.write(outputStream)
+    .inMemory(Boolean.TRUE)
+    .registerWriteHandler(new CustomWaterMarkHandler(waterMarkList))
+    .build();
 
-# 5 个人博客
-https://blog.csdn.net/qq_38974638
+// 3. POI 方式
+POIExcelUtil.insertWaterRemark(sheet, waterMarkBytes);
+```
 
-# 6 QQ交流群
-644094294
+### 2. EasyExcel 处理器
 
-# 7 子分支
+| 处理器 | 功能 |
+|--------|------|
+| `CustomCellStyleHandler` | 批量设置样式（字体、底纹、边框、对齐、旋转文字、竖向文字、数据格式、自动收缩） |
+| `CustomCommentWriteHandler` | 批量添加批注 |
+| `CustomMergeCellHandler` | 批量合并单元格 |
+| `CustomFreezeRowColHandler` | 冻结行和列 |
+| `CustomRowHeightColWidthHandler` | 行高列宽，隐藏行/列 |
+| `CustomSpinnerHandler` | 下拉框数据绑定（不限字符长度） |
+| `CustomWaterMarkHandler` | 设置水印 |
+| `CustomPictureHandler` | 插入图片 |
 
-## 7.1 minio
-该分支主要是minio相关的操作方法（上传、下载、删除）
-## 7.2 wechat
-该分支主要是企业微信的相关操作（发送通知，获取信息）
-## 7.3 poi
-该分支主要是poi相关的操作（Word、Excel）
-### 7.3.1 easyexcel
-该分支主要excel相关的操作（批量设置样式、批量添加批注、批量合并单元格、冻结行和列、设置行高列宽，隐藏行和列、绑定下拉框数据）
-## 7.4 minio_poi
-该分支主要是将poi生成的文件上传至minio的操作方法(Excel文件、Word文件)
-## 7.5 design_pattern
-该分支主要是介绍二十三种设计模式
-## 7.6 proxy
-该分支主要是介绍代理。代理分为静态代理和动态代理。动态代理分为(jdk、cglib)
+### 3. POI 工具类
 
-#8 poi分支
+| 工具 | 功能 |
+|------|------|
+| `POIExcelUtil` | 水印、图片、形状/线条、行复制、下拉框、内容替换 |
+| `POIWordUtil` | Word 单元格填充、行合并、样式复制 |
+| `POICommonUtil` | 水印图片生成（可设置宽高、字体、颜色） |
+| `POIConvertUtil` | XWPFDocument/Workbook 转 MultipartFile |
 
-## 8.1 POIExcelUtil（POI Excel工具类）
-1.  addComment：添加批注
-2.  insertImg：插入图片，支持图片地址为网络路径或网络路径，支持设置图片格式默认为jpg
-3.  replaceSheet：替换内容，以${}符号表示需要替换的内容
-4.  insertShape：插入形状，支持线条，暂时只支持07版Excel文档
-5.  copyRow：复制行，支持复制文本内容、单元格样式、合并单元格、形状信息。复制形状只支持形状类型的复制，不支持线条类型、宽度、颜色的复制
-6.  getXSSFRGBColor：生成RBG自定义颜色，只支持07版Excel
-7.  setSpinnerData：绑定下拉框数据。下拉框数据不超过256字符直接绑定单元格；下拉框数据超过256字符时，先将下拉框数据写入隐藏sheet页中，再从
-隐藏sheet页取数据绑定至单元格
-7.  insertWaterRemark：插入水印，只支持07版Excel文档
+### 4. 通用工具类
 
-## 8.2 POIWordUtil（POI Word工具类）
-1.  setCellText：填充文本内容，保留单元格样式（单元格没有内容时事先写入空格，也可以保留单元格样式）
-2.  rowMerge：行合并，只支持单列行合并
-3.  createCellsAndCopyStyles：复制单元格和样式，样式支持字体家族、字体大小、字体颜色、字体加粗、字体倾斜
-## 8.3 POIConvertUtil (POI转换工具类)
-1.  xwpfDocumentToCommonsMultipartFile：XWPFDocument转CommonsMultipartFile
-2.  xwpfDocumentToMockMultipartFile：XWPFDocument转MockMultipartFile
-3.  workbookToCommonsMultipartFile：Workbook转CommonsMultipartFile
-4.  workbookToMockMultipartFile：Workbook转MockMultipartFile
-## 8.4 POICommonUtil(POI通用工具类)
-1.  createWaterMark：生成水印数据，支持设置宽度、高度、字体样式、字体颜色
+| 工具 | 功能 |
+|------|------|
+| `FileUtil` | 文件创建 |
+| `EqualsUtil` | 包装类型相等判断 |
+| `ScopeUtil` | 范围判断（int、LocalDate） |
+| `ConvertUtil` | 数组转 List |
+| `MatchUtil` | 中文字符匹配/计数 |
+| `DefaultUtil` | 默认值获取 |
 
-# 9 easyexcel分支
+### 5. 全局配置
 
-## 9.1 handler（处理器） 
-1.  CustomCellStyleHandler：批量设置样式，支持字体样式、底纹、边框样式、对齐方式、自动换行、旋转文字、竖向文字、数据格式、自动收缩，
-支持表头和内容分别填充、表格和内容一起填充两种方式
-2.  CustomCommentWriteHandler：批量添加批注，只支持07版Excel文档
-3.  CustomMergeCellHandler：批量合并单元格
-4.  CustomFreezeRowColHandler：设置冻结行和列
-5.  CustomRowHeightColWidthHandler：设置行高列宽，隐藏行和列
-6.  CustomSpinnerHandler：绑定下拉框数据，下拉框数据不限长度
-7.  CustomWaterMarkHandler：设置水印，只支持07版Excel文档
-8.  CustomPictureHandler：设置图片，只支持07版Excel文档
-## 9.2 Converter（类型转换器） 
-1.  LocalDateConverter：LocalDate类型转换为String
+- **JsonConfig**：Jackson + Fastjson 序列化配置（支持 long、Long、Date、DateTime）
+- **AsyncConfig**：多线程异步配置
+- **LogAspect**：AOP 日志切面
+
+## 软件架构
+
+- **基础框架**：Spring Boot 2.6.4
+- **Excel 处理**：EasyExcel 2.2.8 / Apache POI / EasyPoi 4.4.0
+- **工具包**：Hutool 5.5.7
+- **序列化**：Fastjson 1.2.76 / Jackson / Gson
+- **日志**：Log4j2
+- **其他**：Lombok、Guava
+
+## 快速开始
+
+```bash
+git clone https://github.com/never-give-up-cn/export-watermark-from-excel.git
+```
+
+导入 IntelliJ IDEA 或 Eclipse，Maven 自动下载依赖后即可运行。
+
+## 版本历史
+
+详见 [easyexcel_verson.md](easyexcel_verson.md)
+
+## 子分支
+
+| 分支 | 说明 |
+|------|------|
+| `minio` | MinIO 文件操作（上传、下载、删除） |
+| `wechat` | 企业微信通知与信息获取 |
+| `poi` | POI 基础操作（Word、Excel） |
+| `easyexcel` | EasyExcel 批量样式、批注、合并、冻结、下拉框 |
+| `minio_poi` | POI 生成文件上传至 MinIO |
+| `design_pattern` | 23 种设计模式 |
+| `proxy` | 代理模式（静态/动态：JDK、CGLIB） |
+
+## 许可
+
+本项目基于 [Apache License 2.0](LICENSE) 开源。
+
+## 交流
+
+- 博客：[https://blog.csdn.net/qq_38974638](https://blog.csdn.net/qq_38974638)
+- QQ 交流群：644094294
+
+## 仓库地址
+
+- GitHub：[https://github.com/never-give-up-cn/export-watermark-from-excel](https://github.com/never-give-up-cn/export-watermark-from-excel)
+- Gitee：[https://gitee.com/xudong_master/xudongbase](https://gitee.com/xudong_master/xudongbase)
